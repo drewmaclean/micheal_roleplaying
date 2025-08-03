@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Role-Playing Chatbot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+       
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+       
+        .chat-container {
+            width: 100%;
+            max-width: 900px;
+            height: 90vh;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+       
+        .chat-header {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+       
+        .chat-header h1 {
+            color: white;
+            font-weight: 500;
+            font-size: 1.8rem;
+        }
+       
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+       
+        .header-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+       
+        .header-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.1);
+        }
+       
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+       
+        .message {
+            max-width: 85%;
+            padding: 15px;
+            border-radius: 18px;
+            line-height: 1.5;
+            position: relative;
+            animation: fadeIn 0.3s ease-out;
+            word-wrap: break-word;
+        }
+       
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+       
+        .user-message {
+            background: linear-gradient(135deg, #0055aa, #0088ff);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+       
+        .bot-message {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+       
+        .action-text {
+            font-style: italic;
+            font-weight: bold;
+            color: #ffcc66;
+        }
+       
+        .thought-text {
+            font-style: italic;
+            font-weight: bold;
+            color: #aaffaa;
+        }
+       
+        .dialog-text {
+            color: #66ccff;
+        }
+       
+        .bot-action-text {
+            font-style: italic;
+            font-weight: bold;
+            color: #ffcc66;
+        }
+       
+        .bot-thought-text {
+            font-style: italic;
+            font-weight: bold;
+            color: #aaffaa;
+        }
+       
+        .bot-dialog-text {
+            color: #66ccff;
+        }
+       
+        .message-actions {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            display: none;
+        }
+       
+        .message:hover .message-actions {
+            display: flex;
+        }
+       
+        .action-btn {
+            background: rgba(0, 0, 0, 0.3);
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            color: white;
+            cursor: pointer;
+            margin-left: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+       
+        .action-btn:hover {
+            background: rgba(0, 0, 0, 0.5);
+        }
+       
+        .chat-input-container {
+            display: flex;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+       
+        .chat-input-wrapper {
+            flex: 1;
+            position: relative;
+            display: flex;
+        }
+       
+        .chat-input {
+            flex: 1;
+            display: flex;
+            position: relative;
+        }
+       
+        .chat-input textarea {
+            flex: 1;
+            padding: 15px 20px;
+            padding-bottom: 50px; /* Space for buttons */
+            border: none;
+            border-radius: 20px;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            resize: none;
+            height: 90px; /* Increased height */
+            max-height: 200px;
+            transition: background 0.3s;
+        }
+       
+        .chat-input textarea:focus {
+            background: rgba(255, 255, 255, 0.2);
+        }
+       
+        .chat-input textarea::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+       
+        .input-buttons-container {
+            position: absolute;
+            bottom: 10px;
+            left: 15px;
+            right: 70px; /* Leave space for send button */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 30px;
+        }
+       
+        .left-buttons {
+            display: flex;
+            gap: 6px;
+        }
+       
+        .middle-buttons {
+            display: flex;
+            gap: 6px;
+            justify-content: space-between;
+            flex: 1;
+            padding: 0 15px;
+        }
+       
+        .right-buttons {
+            display: flex;
+            gap: 6px;
+        }
+       
+        .input-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            transition: all 0.3s;
+        }
+       
+        .input-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.1);
+        }
+       
+        .action-format-btn {
+            background: linear-gradient(135deg, #ff9966, #ff5e62);
+        }
+       
+        .thought-format-btn {
+            background: linear-gradient(135deg, #66bb66, #338833);
+        }
+       
+        .continue-btn {
+            background: linear-gradient(135deg, #3498db, #1a5276);
+        }
+       
+        .emoji-btn {
+            background: linear-gradient(135deg, #f1c40f, #f39c12); /* Yellow */
+        }
+       
+        .trash-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b); /* Red */
+        }
+       
+        .plus-btn {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad); /* Purple */
+        }
+       
+        .chat-send-btn {
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: white;
+            border: none;
+            border-radius: 0;
+            border-top-right-radius: 20px;
+            border-bottom-right-radius: 20px;
+            width: 55px;
+            height: 90px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            align-self: flex-end;
+        }
+       
+        .chat-send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 114, 255, 0.4);
+        }
+       
+        .chat-send-btn:active {
+            transform: translateY(0);
+        }
+       
+        .typing-indicator {
+            display: none;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            align-self: flex-start;
+            padding: 15px 20px;
+            border-radius: 18px;
+            border-bottom-left-radius: 5px;
+        }
+       
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: bounce 1.5s infinite;
+        }
+       
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+       
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+       
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+       
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+       
+        .modal-content {
+            background: rgba(30, 30, 46, 0.95);
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+       
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+       
+        .modal-header h2 {
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+       
+        .close-modal {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+       
+        .modal-body textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            resize: vertical;
+        }
+       
+        .modal-body textarea:focus {
+            outline: none;
+            border-color: rgba(0, 114, 255, 0.5);
+        }
+       
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+       
+        .modal-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+       
+        .cancel-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+       
+        .confirm-btn {
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: white;
+        }
+       
+        .modal-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+       
+        /* Emoji picker */
+        .emoji-picker {
+            position: absolute;
+            bottom: 60px;
+            left: 15px;
+            background: rgba(30, 30, 46, 0.95);
+            border-radius: 15px;
+            width: 300px;
+            max-height: 200px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+            z-index: 100;
+            overflow-y: auto;
+        }
+       
+        .emoji-picker h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+       
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 5px;
+        }
+       
+        .emoji-option {
+            font-size: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+        }
+       
+        .emoji-option:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+       
+        /* Scrollbar styling */
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+       
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+       
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+       
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+       
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .chat-container {
+                height: 95vh;
+            }
+           
+            .chat-header {
+                padding: 15px;
+            }
+           
+            .chat-header h1 {
+                font-size: 1.4rem;
+            }
+           
+            .message {
+                max-width: 90%;
+            }
+           
+            .chat-input textarea {
+                padding-bottom: 50px;
+                height: 80px;
+            }
+           
+            .input-btn {
+                width: 26px;
+                height: 26px;
+                font-size: 10px;
+            }
+           
+            .chat-send-btn {
+                width: 50px;
+                height: 80px;
+            }
+           
+            .emoji-picker {
+                width: 250px;
+                left: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>Role-Playing Assistant</h1>
+            <div class="header-buttons">
+                <button class="header-btn" id="clear-btn" title="Clear Chat">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <button class="header-btn" id="settings-btn" title="Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </div>
+       
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot-message">
+                <p>Welcome to our role-playing adventure!</p>
+                <p>**adjusts armor and looks around cautiously**</p>
+                <p>"I sense we're not alone in this ancient ruin."</p>
+                <p>What do you do?</p>
+                <div class="message-actions">
+                    <button class="action-btn copy-btn" title="Copy">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                    <button class="action-btn edit-btn" title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="action-btn go-back-btn" title="Go Back">
+                        <i class="fas fa-undo"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+       
+        <div class="typing-indicator" id="typing-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+       
+        <div class="chat-input-container">
+            <div class="chat-input-wrapper">
+                <div class="chat-input">
+                    <textarea id="user-input" placeholder="Type your message here... Use **action** or *thought* for formatting" autocomplete="off"></textarea>
+                    <div class="input-buttons-container">
+                        <div class="left-buttons">
+                            <button class="input-btn action-format-btn" id="action-btn" title="Insert Action">
+                                <i class="fas fa-running"></i>
+                            </button>
+                            <button class="input-btn thought-format-btn" id="thought-btn" title="Insert Thought">
+                                <i class="fas fa-brain"></i>
+                            </button>
+                        </div>
+                        <div class="middle-buttons">
+                            <button class="input-btn continue-btn" id="continue-btn" title="Continue">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            <button class="input-btn emoji-btn" id="emoji-btn" title="Emoji">
+                                <i class="fas fa-smile"></i>
+                            </button>
+                            <button class="input-btn trash-btn" id="trash-btn" title="Clear Text">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        <div class="right-buttons">
+                            <button class="input-btn plus-btn" id="plus-btn" title="More Options">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <button class="chat-send-btn" id="send-button">
+                    <i class="fas fa-paper-plane fa-lg"></i>
+                </button>
+            </div>
+        </div>
+       
+        <div class="emoji-picker" id="emoji-picker">
+            <h3>Emojis</h3>
+            <div class="emoji-grid" id="emoji-grid">
+                <!-- Emojis will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+   
+    <!-- Edit Modal -->
+    <div class="modal" id="edit-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Message</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="edit-textarea"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel-btn">Cancel</button>
+                <button class="modal-btn confirm-btn" id="save-edit">Save</button>
+            </div>
+        </div>
+    </div>
+   
+    <!-- Directed Regeneration Modal -->
+    <div class="modal" id="directed-regen-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Directed Regeneration</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Add specific guidance for the response:</p>
+                <textarea id="regen-guidance" placeholder="e.g., Make the character more sarcastic..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel-btn">Cancel</button>
+                <button class="modal-btn confirm-btn" id="confirm-regen">Regenerate</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const actionButton = document.getElementById('action-btn');
+        const thoughtButton = document.getElementById('thought-btn');
+        const continueButton = document.getElementById('continue-btn');
+        const emojiButton = document.getElementById('emoji-btn');
+        const trashButton = document.getElementById('trash-btn');
+        const plusButton = document.getElementById('plus-btn');
+        const emojiPicker = document.getElementById('emoji-picker');
+        const emojiGrid = document.getElementById('emoji-grid');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const clearButton = document.getElementById('clear-btn');
+       
+        // Modal elements
+        const editModal = document.getElementById('edit-modal');
+        const directedRegenModal = document.getElementById('directed-regen-modal');
+        const editTextarea = document.getElementById('edit-textarea');
+        const regenGuidance = document.getElementById('regen-guidance');
+        const saveEditButton = document.getElementById('save-edit');
+        const confirmRegenButton = document.getElementById('confirm-regen');
+        const closeModalButtons = document.querySelectorAll('.close-modal');
+        const cancelButtons = document.querySelectorAll('.cancel-btn');
+       
+        let currentEditingMessage = null;
+        let currentRegenMessage = null;
+        let isEmojiPickerOpen = false;
+       
+        // Common emojis for role-playing
+        const emojis = [
+            '😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣',
+            '😊', '😇', '🙂', '🙃', '😉', '😌', '😍', '🥰',
+            '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜',
+            '🤪', '🤨', '🧐', '🤓', '😎', '🤩', '🥳', '😏',
+            '😒', '😞', '😔', '😟', '😕', '🙁', '☹️', '😣',
+            '😖', '😫', '😩', '🥺', '😢', '😭', '😤', '😠',
+            '😡', '🤬', '🤯', '😳', '🥵', '🥶', '😱', '😨',
+            '😰', '😥', '😓', '🤗', '🤔', '🤭', '🤫', '🤥',
+            '😶', '😐', '😑', '😬', '🙄', '😯', '😦', '😧',
+            '😮', '😲', '🥱', '😴', '🤤', '😪', '😵', '🤐',
+            '🥴', '🤢', '🤮', '🤧', '😷', '🤒', '🤕', '🤑',
+            '🤠', '😈', '👿', '👹', '👺', '🤡', '💩', '👻',
+            '💀', '☠️', '👽', '👾', '🤖', '🎃', '😺', '😸',
+            '😹', '😻', '😼', '😽', '🙀', '😿', '😾', '❤️',
+            '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '🤎',
+            '💔', '❣️', '💕', '💞', '💓', '💗', '💖', '💘',
+            '💝', '💟', '💯', '💢', '💥', '💫', '💦', '💨',
+            '🕳️', '💣', '💬', '👁️‍🗨️', '🗨️', '🗯️', '💭', '💤'
+        ];
+       
+        // Populate emoji picker
+        function populateEmojiPicker() {
+            emojiGrid.innerHTML = '';
+            emojis.forEach(emoji => {
+                const emojiElement = document.createElement('div');
+                emojiElement.className = 'emoji-option';
+                emojiElement.textContent = emoji;
+                emojiElement.addEventListener('click', () => {
+                    insertEmoji(emoji);
+                });
+                emojiGrid.appendChild(emojiElement);
+            });
+        }
+       
+        // Toggle emoji picker
+        function toggleEmojiPicker() {
+            isEmojiPickerOpen = !isEmojiPickerOpen;
+            emojiPicker.style.display = isEmojiPickerOpen ? 'block' : 'none';
+        }
+       
+        // Insert emoji at cursor position
+        function insertEmoji(emoji) {
+            const cursorPos = userInput.selectionStart;
+            const textBefore = userInput.value.substring(0, cursorPos);
+            const textAfter = userInput.value.substring(cursorPos, userInput.value.length);
+            userInput.value = textBefore + emoji + textAfter;
+            userInput.selectionStart = cursorPos + emoji.length;
+            userInput.selectionEnd = cursorPos + emoji.length;
+            userInput.focus();
+            toggleEmojiPicker(); // Close picker after selection
+        }
+       
+        // Clear text input
+        function clearTextInput() {
+            userInput.value = '';
+            userInput.focus();
+        }
+       
+        // Close emoji picker when clicking outside
+        document.addEventListener('click', (e) => {
+            if (isEmojiPickerOpen &&
+                !emojiPicker.contains(e.target) &&
+                e.target !== emojiButton) {
+                isEmojiPickerOpen = false;
+                emojiPicker.style.display = 'none';
+            }
+        });
+       
+        // Function to format text with actions and thoughts (same for user and bot)
+        function formatMessageText(text) {
+            // Replace **action** with <span class="action-text">action</span>
+            let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<span class="action-text">$1</span>');
+            // Replace *thought* with <span class="thought-text">thought</span>
+            formattedText = formattedText.replace(/\*(.*?)\*/g, '<span class="thought-text">$1</span>');
+            return formattedText;
+        }
+       
+        // Function to add a message to the chat
+        function addMessage(text, isUser = false, insertAfter = null) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            messageDiv.classList.add(isUser ? 'user-message' : 'bot-message');
+           
+            // Format the message text using the same function for both user and bot
+            const formattedText = formatMessageText(text);
+           
+            // Create message actions
+            let actionsHTML = `
+                <button class="action-btn copy-btn" title="Copy">
+                    <i class="fas fa-copy"></i>
+                </button>
+                <button class="action-btn edit-btn" title="Edit">
+                    <i class="fas fa-edit"></i>
+                </button>
+            `;
+           
+            // Add go-back for all messages
+            actionsHTML += `
+                <button class="action-btn go-back-btn" title="Go Back">
+                    <i class="fas fa-undo"></i>
+                </button>
+            `;
+           
+            // Only add regenerate buttons for bot messages
+            if (!isUser) {
+                actionsHTML += `
+                    <button class="action-btn regenerate-btn" title="Regenerate">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="action-btn directed-regen-btn" title="Directed Regeneration">
+                        <i class="fas fa-directions"></i>
+                    </button>
+                `;
+            }
+           
+            messageDiv.innerHTML = `
+                ${formattedText}
+                <div class="message-actions">
+                    ${actionsHTML}
+                </div>
+            `;
+           
+            if (insertAfter) {
+                insertAfter.after(messageDiv);
+            } else {
+                chatMessages.appendChild(messageDiv);
+            }
+           
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+           
+            // Add event listeners to action buttons
+            const copyBtn = messageDiv.querySelector('.copy-btn');
+            const editBtn = messageDiv.querySelector('.edit-btn');
+            const goBackBtn = messageDiv.querySelector('.go-back-btn');
+            const regenerateBtn = messageDiv.querySelector('.regenerate-btn');
+            const directedRegenBtn = messageDiv.querySelector('.directed-regen-btn');
+           
+            if (copyBtn) {
+                copyBtn.addEventListener('click', () => copyMessageText(messageDiv));
+            }
+           
+            if (editBtn) {
+                editBtn.addEventListener('click', () => openEditModal(messageDiv, text));
+            }
+           
+            if (goBackBtn) {
+                goBackBtn.addEventListener('click', () => {
+                    if (confirm("Are you sure you want to go back to this point? This will remove all subsequent messages.")) {
+                        goBackToMessage(messageDiv);
+                    }
+                });
+            }
+           
+            if (regenerateBtn) {
+                regenerateBtn.addEventListener('click', () => {
+                    // Only allow regeneration on the last bot message
+                    const lastBotMessage = getLastBotMessage();
+                    if (messageDiv === lastBotMessage) {
+                        regenerateResponse(messageDiv);
+                    } else {
+                        // Hide regenerate buttons for non-last bot messages
+                        updateRegenerationButtons();
+                    }
+                });
+            }
+           
+            if (directedRegenBtn) {
+                directedRegenBtn.addEventListener('click', () => {
+                    // Only allow directed regeneration on the last bot message
+                    const lastBotMessage = getLastBotMessage();
+                    if (messageDiv === lastBotMessage) {
+                        openDirectedRegenModal(messageDiv);
+                    } else {
+                        // Hide regenerate buttons for non-last bot messages
+                        updateRegenerationButtons();
+                    }
+                });
+            }
+           
+            // Update regeneration buttons visibility
+            updateRegenerationButtons();
+           
+            return messageDiv;
+        }
+       
+        // Function to copy message text to clipboard
+        function copyMessageText(messageDiv) {
+            // Get the text content without HTML tags
+            const textContent = messageDiv.cloneNode(true);
+            const actionsDiv = textContent.querySelector('.message-actions');
+            if (actionsDiv) actionsDiv.remove();
+           
+            // Remove formatting spans to get plain text
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = textContent.innerHTML;
+           
+            // Replace formatted spans with their text content
+            const actionSpans = tempDiv.querySelectorAll('.action-text, .thought-text, .bot-action-text, .bot-thought-text');
+            actionSpans.forEach(span => {
+                const textNode = document.createTextNode(span.textContent);
+                span.parentNode.replaceChild(textNode, span);
+            });
+           
+            const dialogSpans = tempDiv.querySelectorAll('.dialog-text, .bot-dialog-text');
+            dialogSpans.forEach(span => {
+                const textNode = document.createTextNode(span.textContent);
+                span.parentNode.replaceChild(textNode, span);
+            });
+           
+            const textToCopy = tempDiv.textContent.trim();
+           
+            // Copy to clipboard
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                // Show visual feedback
+                const copyBtn = messageDiv.querySelector('.copy-btn');
+                if (copyBtn) {
+                    const originalIcon = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+                    setTimeout(() => {
+                        copyBtn.innerHTML = originalIcon;
+                    }, 1000);
+                }
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+            });
+        }
+       
+        // Function to get the last bot message
+        function getLastBotMessage() {
+            const botMessages = document.querySelectorAll('.bot-message');
+            return botMessages.length > 0 ? botMessages[botMessages.length - 1] : null;
+        }
+       
+        // Function to update regeneration buttons visibility
+        function updateRegenerationButtons() {
+            const botMessages = document.querySelectorAll('.bot-message');
+            const lastBotMessage = botMessages.length > 0 ? botMessages[botMessages.length - 1] : null;
+           
+            botMessages.forEach((message, index) => {
+                const regenerateBtn = message.querySelector('.regenerate-btn');
+                const directedRegenBtn = message.querySelector('.directed-regen-btn');
+               
+                // Show buttons only for the last bot message
+                if (message === lastBotMessage) {
+                    if (regenerateBtn) regenerateBtn.style.display = 'flex';
+                    if (directedRegenBtn) directedRegenBtn.style.display = 'flex';
+                } else {
+                    if (regenerateBtn) regenerateBtn.style.display = 'none';
+                    if (directedRegenBtn) directedRegenBtn.style.display = 'none';
+                }
+            });
+        }
+       
+        // Function to simulate bot response
+        function getBotResponse(userMessage) {
+            // Placeholder responses with role-playing actions (corrected formatting)
+            const responses = [
+                "I understand what you're saying. Could you tell me more about that?\n\n**looks around cautiously**\n\n\"I'm not sure we should go that way.\"",
+                "**nods thoughtfully** That's an interesting point. I'd like to know more details.\n\nWhat do you think we should do next?\n\n*wonders about the hidden passages*",
+                "Thanks for sharing that. How does this relate to your goals?\n\n**adjusts equipment**\n\n\"This place gives me the creeps.\"",
+                "I see. What would you like to explore next?\n\n**glances toward the shadows**\n\n*considers the risks*",
+                "**raises an eyebrow** That makes sense. Do you have any specific questions?\n\n\"I've seen something like this before.\"",
+                "I appreciate you sharing that. What else should I know?\n\n**scratches chin thoughtfully**\n\n*recalls ancient texts*",
+                "Interesting perspective. Can you elaborate on that?\n\n**steps closer to hear better**\n\n\"That's not what the map shows.\"",
+                "I'm here to help with that. What exactly do you need?\n\n**checks surroundings**\n\n*notices a strange symbol*",
+                "**smiles slightly** Good point! How can I assist you further?\n\n\"Let's proceed carefully.\"",
+                "I've noted that. What would you like to discuss now?\n\n**consults a worn map**\n\n*thinks about the next move*"
+            ];
+           
+            // Return a random response for demonstration
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+       
+        // Function to handle user sending a message
+        function sendMessage() {
+            const message = userInput.value.trim();
+            if (message) {
+                // Add user message
+                const userMessageDiv = addMessage(message, true);
+                userInput.value = '';
+                userInput.style.height = '90px';
+               
+                // Show typing indicator
+                typingIndicator.style.display = 'block';
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+               
+                // Simulate bot thinking delay
+                setTimeout(() => {
+                    typingIndicator.style.display = 'none';
+                    const botResponse = getBotResponse(message);
+                    addMessage(botResponse);
+                }, 1500);
+            }
+        }
+       
+        // Function to continue without user input
+        function continueConversation() {
+            // Show typing indicator
+            typingIndicator.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+           
+            // Simulate bot thinking delay
+            setTimeout(() => {
+                typingIndicator.style.display = 'none';
+                const botResponse = getBotResponse("Continue");
+                addMessage(botResponse);
+            }, 1500);
+        }
+       
+        // Insert action formatting (**action**)
+        function insertActionFormatting() {
+            const cursorPos = userInput.selectionStart;
+            const textBefore = userInput.value.substring(0, cursorPos);
+            const textAfter = userInput.value.substring(cursorPos, userInput.value.length);
+            userInput.value = textBefore + "****" + textAfter;
+            userInput.selectionStart = cursorPos + 2;
+            userInput.selectionEnd = cursorPos + 2;
+            userInput.focus();
+        }
+       
+        // Insert thought formatting (*thought*)
+        function insertThoughtFormatting() {
+            const cursorPos = userInput.selectionStart;
+            const textBefore = userInput.value.substring(0, cursorPos);
+            const textAfter = userInput.value.substring(cursorPos, userInput.value.length);
+            userInput.value = textBefore + "**" + textAfter;
+            userInput.selectionStart = cursorPos + 1;
+            userInput.selectionEnd = cursorPos + 1;
+            userInput.focus();
+        }
+       
+        // Handle Tab key to jump after the last *
+        function handleTabKey(e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const text = userInput.value;
+               
+                // Find the last * in the text
+                let lastStarPos = text.lastIndexOf('*');
+               
+                // If no * found, place at end
+                if (lastStarPos === -1) {
+                    userInput.selectionStart = text.length;
+                    userInput.selectionEnd = text.length;
+                    return;
+                }
+               
+                // Move cursor to after the last *
+                userInput.selectionStart = lastStarPos + 1;
+                userInput.selectionEnd = lastStarPos + 1;
+                userInput.focus();
+            }
+        }
+       
+        // Open edit modal
+        function openEditModal(messageDiv, currentText) {
+            currentEditingMessage = messageDiv;
+            editTextarea.value = currentText;
+            editModal.style.display = 'flex';
+        }
+       
+        // Save edited message
+        function saveEditedMessage() {
+            if (currentEditingMessage) {
+                const newText = editTextarea.value.trim();
+                if (newText) {
+                    // Update the message content
+                    const actionsDiv = currentEditingMessage.querySelector('.message-actions');
+                    const formattedText = formatMessageText(newText);
+                    currentEditingMessage.innerHTML = formattedText;
+                    currentEditingMessage.appendChild(actionsDiv);
+                }
+                editModal.style.display = 'none';
+                currentEditingMessage = null;
+            }
+        }
+       
+        // Go back to a specific message
+        function goBackToMessage(messageDiv) {
+            // Remove all messages after this one
+            let nextSibling = messageDiv.nextElementSibling;
+            while (nextSibling) {
+                const toRemove = nextSibling;
+                nextSibling = nextSibling.nextElementSibling;
+                toRemove.remove();
+            }
+           
+            // Update regeneration buttons after going back
+            updateRegenerationButtons();
+        }
+       
+        // Regenerate response
+        function regenerateResponse(messageDiv) {
+            // Remove the current response
+            messageDiv.remove();
+           
+            // Show typing indicator
+            typingIndicator.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+           
+            // Simulate regeneration delay
+            setTimeout(() => {
+                typingIndicator.style.display = 'none';
+                const botResponse = getBotResponse("Regenerate response");
+                addMessage(botResponse);
+            }, 1500);
+        }
+       
+        // Open directed regeneration modal
+        function openDirectedRegenModal(messageDiv) {
+            currentRegenMessage = messageDiv;
+            directedRegenModal.style.display = 'flex';
+        }
+       
+        // Perform directed regeneration
+        function performDirectedRegeneration() {
+            if (currentRegenMessage) {
+                const guidance = regenGuidance.value.trim();
+                // Remove the current response
+                currentRegenMessage.remove();
+               
+                // Show typing indicator
+                typingIndicator.style.display = 'block';
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+               
+                // Simulate regeneration delay
+                setTimeout(() => {
+                    typingIndicator.style.display = 'none';
+                    const botResponse = getBotResponse(`Regenerate with guidance: ${guidance}`);
+                    addMessage(botResponse);
+                }, 1500);
+               
+                directedRegenModal.style.display = 'none';
+                regenGuidance.value = '';
+                currentRegenMessage = null;
+            }
+        }
+       
+        // Clear chat
+        function clearChat() {
+            if (confirm("Are you sure you want to clear the entire chat?")) {
+                chatMessages.innerHTML = '';
+                addMessage("Chat cleared. How would you like to begin our new adventure?\n\n**adjusts gear and looks around**\n\n*thinks about the journey ahead*");
+            }
+        }
+       
+        // Auto-resize textarea
+        function autoResizeTextarea() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight > 200 ? 200 : this.scrollHeight) + 'px';
+        }
+       
+        // Event listeners
+        sendButton.addEventListener('click', sendMessage);
+       
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+       
+        userInput.addEventListener('keydown', handleTabKey);
+        userInput.addEventListener('input', autoResizeTextarea);
+       
+        actionButton.addEventListener('click', insertActionFormatting);
+        thoughtButton.addEventListener('click', insertThoughtFormatting);
+        continueButton.addEventListener('click', continueConversation);
+        emojiButton.addEventListener('click', toggleEmojiPicker);
+        trashButton.addEventListener('click', clearTextInput);
+        plusButton.addEventListener('click', () => {
+            alert("Additional options would appear here");
+        });
+       
+        clearButton.addEventListener('click', clearChat);
+       
+        // Populate emoji picker on load
+        populateEmojiPicker();
+       
+        // Modal event listeners
+        saveEditButton.addEventListener('click', saveEditedMessage);
+        confirmRegenButton.addEventListener('click', performDirectedRegeneration);
+       
+        closeModalButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                editModal.style.display = 'none';
+                directedRegenModal.style.display = 'none';
+            });
+        });
+       
+        cancelButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                editModal.style.display = 'none';
+                directedRegenModal.style.display = 'none';
+            });
+        });
+       
+        // Close modals when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === editModal) {
+                editModal.style.display = 'none';
+            }
+            if (e.target === directedRegenModal) {
+                directedRegenModal.style.display = 'none';
+            }
+        });
+       
+        // Initial focus on input
+        userInput.focus();
+    </script>
+</body>
+</html>
